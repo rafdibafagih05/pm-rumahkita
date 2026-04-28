@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEM KASIR DISNAKER - PRO MODE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #c026d3; 
+            --primary-glow: rgba(192, 38, 211, 0.4);
+            --secondary: #2dd4bf;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg: #020617; 
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(192, 38, 211, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(45, 212, 191, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main); 
+            padding: clamp(10px, 4vw, 30px); 
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1100px; margin: auto; padding-bottom: 80px; }
+        
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 6vw, 42px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 20%, var(--primary) 60%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .main-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .main-nav-btn {
+            padding: 18px; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+            color: var(--text-main); border-radius: 18px; cursor: pointer; font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        .main-nav-btn.active { background: var(--primary); border-color: var(--primary); box-shadow: 0 10px 25px -5px var(--primary-glow); }
+
+        .sub-nav {
+            display: flex; justify-content: center; gap: 8px; margin-bottom: 35px;
+            background: rgba(0, 0, 0, 0.5); padding: 6px; border-radius: 16px;
+            width: fit-content; margin-inline: auto; border: 1px solid var(--border); backdrop-filter: blur(15px);
+        }
+        .sub-tab-btn {
+            padding: 8px 18px; border: none; background: transparent; color: var(--text-muted);
+            font-weight: 600; cursor: pointer; border-radius: 12px; transition: 0.2s; font-size: 13px;
+        }
+        .sub-tab-btn.active { background: rgba(255,255,255,0.1); color: var(--secondary); }
+
+        .card { 
+            background: var(--card-bg); padding: clamp(20px, 5vw, 35px); border-radius: 24px; 
+            backdrop-filter: blur(30px); border: 1px solid var(--glass-border);
+            margin-bottom: 30px; animation: fadeIn 0.4s ease-out; position: relative;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 800;
+            color: var(--secondary); margin-bottom: 25px; display: flex; align-items: center; gap: 15px; text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .section-title::after { content: ""; flex-grow: 1; height: 1px; background: linear-gradient(to right, var(--secondary), transparent); opacity: 0.2; }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        select, input { 
+            width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; 
+            font-size: 14px; background: rgba(0, 0, 0, 0.3); color: white; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        input:focus { outline: none; border-color: var(--primary); }
+        input.error { border-color: var(--danger); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+
+        .table-container { overflow-x: auto; margin-top: 10px; border-radius: 12px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 600px; }
+        th { 
+            background: rgba(255, 255, 255, 0.05); color: var(--text-muted); font-weight: 700; 
+            text-transform: uppercase; font-size: 11px; letter-spacing: 1px; padding: 15px 20px; text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+        td { padding: 14px 20px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        
+        .col-price { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13px; width: 160px; }
+        .col-qty { text-align: center; width: 100px; }
+        .col-action { text-align: right; width: 180px; white-space: nowrap; }
+
+        .btn { border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-add { background: var(--primary); color: white; width: 100%; box-shadow: 0 4px 15px -3px var(--primary-glow); }
+        .btn-finish { background: var(--success); color: white; width: 100%; margin-top: 30px; font-size: 16px; font-weight: 800; }
+        
+        .btn-action-icon { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-del { color: var(--danger); background: rgba(239, 68, 68, 0.1); font-size: 16px; }
+        .btn-del:hover { background: var(--danger); color: white; }
+        .btn-edit { color: var(--warning); background: rgba(245, 158, 11, 0.1); font-size: 16px; }
+        .btn-edit:hover { background: var(--warning); color: #000; }
+
+        .grand-total-value { font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 800; color: white; line-height: 1; }
+        .qty-input-table { width: 65px; text-align: center; padding: 6px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; }
+        .hidden { display: none !important; }
+
+        /* --- STYLES FOR HISTORY & LOGS --- */
+        .history-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .history-card:hover { border-color: var(--primary); background: rgba(255,255,255,0.04); }
+        
+        .history-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .history-meta { font-size: 12px; color: var(--text-muted); }
+        .history-staff { color: var(--secondary); font-weight: 700; }
+        .history-total { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: white; font-weight: 700; }
+        
+        .history-items { 
+            background: rgba(0,0,0,0.2); 
+            border-radius: 8px; 
+            padding: 10px; 
+            font-size: 13px; 
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .history-item-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .history-item-row:last-child { border-bottom: none; }
+
+        .log-entry {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .log-entry:hover { background: rgba(255,255,255,0.02); }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 80px;
+            text-align: center;
+        }
+        .badge-in { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .badge-out { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .log-info strong { color: var(--text-main); font-size: 14px; }
+        .log-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .log-qty-val { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 16px; }
+
+        /* MODAL STYLES */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: #0f172a; border: 1px solid var(--border); padding: 30px; border-radius: 28px; width: 95%; max-width: 450px; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .modal-content.alert-mode { text-align: center; }
+        
+        .modal-header { margin-bottom: 25px; }
+        .modal-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; color: var(--text-main); }
+        
+        .modal-footer { display: flex; gap: 12px; margin-top: 30px; }
+        .btn-cancel { background: rgba(255,255,255,0.1); color: white; flex: 1; }
+        .btn-save { background: var(--primary); color: white; flex: 2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>PEMERINTAHAN RUMAH KITA</h1>
+        <p style="color: var(--text-muted); font-size: 12px; letter-spacing: 2px; font-weight: 600;">KALKULATOR & STOK GUDANG</p>
+    </header>
+
+    <div class="main-nav">
+        <button class="main-nav-btn active" id="main-btn-kalkulator" onclick="switchCategory('kalkulator')">🧮 KALKULATOR DISNAKER</button>
+        <button class="main-nav-btn" id="main-btn-inventory" onclick="switchCategory('inventory')">📦 STOK GUDANG DISNAKER</button>
+    </div>
+
+    <!-- Nav Kalkulator -->
+    <div id="sub-nav-kalkulator" class="sub-nav">
+        <button class="sub-tab-btn active" id="sub-btn-kasir" onclick="switchSubTab('kalkulator', 'kasir')">KALKULATOR</button>
+        <button class="sub-tab-btn" id="sub-btn-riwayat" onclick="switchSubTab('kalkulator', 'riwayat')">HISTORY</button>
+        <button class="sub-tab-btn" id="sub-btn-databaru" onclick="switchSubTab('kalkulator', 'databaru')">DATABASE BARANG</button>
+    </div>
+
+    <!-- Nav Gudang -->
+    <div id="sub-nav-inventory" class="sub-nav hidden">
+        <button class="sub-tab-btn active" id="sub-btn-stok" onclick="switchSubTab('inventory', 'stok')">STOK GUDANG</button>
+        <button class="sub-tab-btn" id="sub-btn-dw" onclick="switchSubTab('inventory', 'dw')">MASUK / KELUAR</button>
+        <button class="sub-tab-btn" id="sub-btn-log" onclick="switchSubTab('inventory', 'log')">LOG</button>
+        <button class="sub-tab-btn" id="sub-btn-invdb" onclick="switchSubTab('inventory', 'invdb')">DATA GUDANG</button>
+    </div>
+
+    <!-- TAB KASIR -->
+    <div id="tab-kasir" class="category-kalkulator sub-content">
+        <div class="card">
+            <div class="section-title">KALKULATOR DISNAKER</div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Nama Staff / Petugas *</label>
+                    <input type="text" id="staffName" placeholder="Ketik nama Anda...">
+                </div>
+            </div>
+            <div class="form-row">
+                <div style="flex: 2" class="input-group">
+                    <label>Pilih Jenis Barang</label>
+                    <select id="selectPart" onchange="autoFillHarga()">
+                        <option value="">-- Pilih Barang --</option>
+                    </select>
+                </div>
+                <div style="flex: 1" class="input-group">
+                    <label>Qty</label>
+                    <input type="number" id="posQty" value="1" min="1">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-add" onclick="tambahKeKeranjang()">➕ TAMBAH</button>
+                </div>
+            </div>
+            <input type="hidden" id="posHarga">
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th class="col-price">Harga Satuan</th>
+                            <th class="col-qty">Qty</th>
+                            <th class="col-price">Subtotal</th>
+                            <th class="col-action">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keranjangBody"></tbody>
+                </table>
+            </div>
+
+            <div style="text-align: right; margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--border);">
+                <div class="grand-total-value" id="displayTotal">Rp 0</div>
+                <button class="btn btn-finish" onclick="prosesTransaksi()">⚡ SIMPAN TRANSAKSI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB RIWAYAT -->
+    <div id="tab-riwayat" class="category-kalkulator sub-content hidden">
+        <div class="card">
+            <div class="section-title">Riwayat Penjualan</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <p style="font-size: 13px; color: var(--text-muted);">Menampilkan daftar transaksi terbaru.</p>
+                <button class="btn" style="background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 8px 16px; font-size: 12px;" onclick="hapusSemuaRiwayat()">🗑️ BERSIHKAN SEMUA</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- TAB DATABASE BARANG (KASIR) -->
+    <div id="tab-databaru" class="category-kalkulator sub-content hidden">
+        <div class="card">
+            <div class="section-title">Master Data Penjualan</div>
+            <div class="form-row">
+                <div style="flex: 2" class="input-group">
+                    <label>Nama Barang Baru</label>
+                    <input type="text" id="newPartName" placeholder="Masukkan Nama Barang">
+                </div>
+                <div style="flex: 1" class="input-group">
+                    <label>Harga Satuan (Rp)</label>
+                    <input type="number" id="newPartPrice" placeholder="0">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-add" style="background: var(--secondary); color: #020617;" onclick="tambahItemBaru()">SIMPAN</button>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-top: 30px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th class="col-price">Harga Satuan</th>
+                            <th class="col-action">Opsi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="masterItemBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB MONITOR STOK -->
+    <div id="tab-stok" class="category-inventory sub-content hidden">
+        <div class="card">
+            <div class="section-title">Stok Gudang</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th style="text-align:center">Status</th>
+                            <th class="col-qty">Sisa Stok</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB MASUK/KELUAR -->
+    <div id="tab-dw" class="category-inventory sub-content hidden">
+        <div class="card">
+            <div class="section-title">Logistik Masuk & Keluar</div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Nama Staff *</label>
+                    <input type="text" id="dwStaffName" placeholder="Wajib diisi untuk proses..." oninput="this.classList.remove('error')">
+                </div>
+            </div>
+            <div class="form-row">
+                <div style="flex: 2" class="input-group">
+                    <label>Pilih Jenis Barang</label>
+                    <select id="dwSelectPart"></select>
+                </div>
+                <div style="flex: 1" class="input-group">
+                    <label>Jumlah</label>
+                    <input type="number" id="dwQty" placeholder="0">
+                </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label>Keterangan</label>
+                <input type="text" id="dwNote" placeholder="Catatan (opsional)...">
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn" style="background: var(--success); color:white; flex:1" onclick="prosesDW('DEPOSIT')">➕ MASUK</button>
+                <button class="btn" style="background: var(--danger); color:white; flex:1" onclick="prosesDW('WITHDRAW')">➖ KELUAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB LOG -->
+    <div id="tab-log" class="category-inventory sub-content hidden">
+        <div class="card">
+            <div class="section-title">Log Aktivitas Gudang</div>
+            <div id="logInventoryList"></div>
+        </div>
+    </div>
+
+    <!-- TAB DATA GUDANG -->
+    <div id="tab-invdb" class="category-inventory sub-content hidden">
+        <div class="card">
+            <div class="section-title">Master Data Gudang</div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Nama Barang Gudang Baru</label>
+                    <input type="text" id="newInvName" placeholder="Nama Barang...">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-add" style="background: var(--secondary); color: #020617;" onclick="tambahGudangBaru()">SIMPAN</button>
+                </div>
+            </div>
+            <div class="table-container" style="margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th class="col-qty">Sisa Stok</th>
+                            <th class="col-action">Opsi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invKatalogBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POP-UP ALERT (DEFAULT) -->
+<div id="modalAlert" class="modal-overlay" onclick="closeModal()">
+    <div class="modal-content alert-mode" onclick="event.stopPropagation()">
+        <div id="modalIcon" style="font-size: 50px; margin-bottom: 15px;">✅</div>
+        <h3 id="modalTitle">Info</h3>
+        <p id="modalMsg" style="color: var(--text-muted); margin-top: 10px; margin-bottom: 25px;"></p>
+        <button class="btn btn-add" onclick="closeModal()">TUTUP</button>
+    </div>
+</div>
+
+<!-- POP-UP EDIT KASIR -->
+<div id="modalEditKasir" class="modal-overlay">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header"><h3>✎ Edit Barang Penjualan</h3></div>
+        <div class="input-group" style="margin-bottom: 15px;">
+            <label>Nama Barang</label>
+            <input type="text" id="editKasirName">
+        </div>
+        <div class="input-group">
+            <label>Harga Satuan (Rp)</label>
+            <input type="number" id="editKasirPrice">
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-cancel" onclick="closeEditModal('modalEditKasir')">BATAL</button>
+            <button class="btn btn-save" id="btnSaveKasir">SIMPAN</button>
+        </div>
+    </div>
+</div>
+
+<!-- POP-UP EDIT GUDANG -->
+<div id="modalEditGudang" class="modal-overlay">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header"><h3>📦 Edit Stok Gudang</h3></div>
+        <div class="input-group" style="margin-bottom: 15px;">
+            <label>Nama Barang</label>
+            <input type="text" id="editGudangName">
+        </div>
+        <div class="input-group">
+            <label>Jumlah Stok Fisik</label>
+            <input type="number" id="editGudangStock">
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-cancel" onclick="closeEditModal('modalEditGudang')">BATAL</button>
+            <button class="btn btn-save" id="btnSaveGudang">SIMPAN</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let databaseBarang = []; 
+    let gudangStok = [];     
+    let keranjang = []; 
+    let riwayatPenjualan = []; 
+    let logsGudang = [];
+
+    window.onload = () => {
+        databaseBarang = JSON.parse(localStorage.getItem('calc_db_ind') || '[]');
+        gudangStok = JSON.parse(localStorage.getItem('inv_db_ind') || '[]');
+        riwayatPenjualan = JSON.parse(localStorage.getItem('calc_hist_ind') || '[]');
+        logsGudang = JSON.parse(localStorage.getItem('inv_logs_ind') || '[]');
+        renderAll();
+    };
+
+    function syncToStorage() {
+        localStorage.setItem('calc_db_ind', JSON.stringify(databaseBarang));
+        localStorage.setItem('inv_db_ind', JSON.stringify(gudangStok));
+        localStorage.setItem('calc_hist_ind', JSON.stringify(riwayatPenjualan));
+        localStorage.setItem('inv_logs_ind', JSON.stringify(logsGudang));
+    }
+
+    function renderAll() { 
+        populateKasirSelect();
+        renderInventory(); 
+        renderRiwayat(); 
+        renderKeranjang(); 
+        populateDWSelect(); 
+        renderLogs();
+        renderInventoryKatalog();
+        renderMasterItems();
+    }
+
+    // Navigation
+    function switchCategory(cat) {
+        document.querySelectorAll('.sub-nav, .sub-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.main-nav-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`main-btn-${cat}`).classList.add('active');
+        document.getElementById(`sub-nav-${cat}`).classList.remove('hidden');
+        switchSubTab(cat, cat === 'kalkulator' ? 'kasir' : 'stok');
+    }
+
+    function switchSubTab(parent, sub) {
+        document.querySelectorAll(`.category-${parent}`).forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll(`#sub-nav-${parent} .sub-tab-btn`).forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`tab-${sub}`).classList.remove('hidden');
+        document.getElementById(`sub-btn-${sub}`).classList.add('active');
+    }
+
+    // --- KASIR LOGIC ---
+    function populateKasirSelect() {
+        const s = document.getElementById('selectPart'); 
+        s.innerHTML = '<option value="">-- Pilih Barang --</option>';
+        databaseBarang.sort((a,b) => a.name.localeCompare(b.name)).forEach(i => {
+            s.innerHTML += `<option value="${i.name}">${i.name}</option>`;
+        });
+    }
+
+    function autoFillHarga() {
+        const item = databaseBarang.find(i => i.name === document.getElementById('selectPart').value);
+        document.getElementById('posHarga').value = item ? item.price : 0;
+    }
+
+    function tambahKeKeranjang() {
+        const n = document.getElementById('selectPart').value, 
+              q = parseInt(document.getElementById('posQty').value), 
+              h = parseFloat(document.getElementById('posHarga').value);
+        if(!n || isNaN(q) || q <= 0) return;
+
+        const inCart = keranjang.find(c => c.name === n);
+        if(inCart) { inCart.qty += q; inCart.sub = inCart.qty * inCart.price; }
+        else { keranjang.push({ name: n, price: h, qty: q, sub: h * q }); }
+        renderKeranjang();
+    }
+
+    function renderKeranjang() {
+        const body = document.getElementById('keranjangBody'); body.innerHTML = ''; 
+        let total = 0;
+        keranjang.forEach((item, idx) => {
+            total += item.sub;
+            body.innerHTML += `<tr>
+                <td><strong>${item.name}</strong></td>
+                <td class="col-price">Rp ${item.price.toLocaleString()}</td>
+                <td class="col-qty"><input type="number" class="qty-input-table" value="${item.qty}" onchange="updateQtyKeranjang(${idx}, this.value)"></td>
+                <td class="col-price">Rp ${item.sub.toLocaleString()}</td>
+                <td class="col-action"><button class="btn-action-icon btn-del" onclick="keranjang.splice(${idx},1); renderKeranjang();">🗑️</button></td>
+            </tr>`;
+        });
+        document.getElementById('displayTotal').innerText = `Rp ${total.toLocaleString()}`;
+    }
+
+    function updateQtyKeranjang(i, v) { 
+        const q = parseInt(v); if(isNaN(q) || q <= 0) return; 
+        keranjang[i].qty = q; keranjang[i].sub = q * keranjang[i].price; 
+        renderKeranjang(); 
+    }
+
+    function prosesTransaksi() {
+        const s = document.getElementById('staffName').value.trim();
+        const inputStaff = document.getElementById('staffName');
+
+        if(!s) {
+            inputStaff.classList.add('error');
+            inputStaff.focus();
+            return showModal("Identitas Wajib", "Harap isi Nama Staff untuk melanjutkan.", "👤");
+        }
+        
+        if(keranjang.length === 0) return showModal("Input Kosong", "Belum ada barang di keranjang.", "🛒");
+        
+        const total = keranjang.reduce((sum, i) => sum + i.sub, 0);
+        riwayatPenjualan.unshift({ id: Date.now(), date: new Date().toLocaleString(), staff: s, total: total, items: [...keranjang] });
+        keranjang = []; 
+        syncToStorage(); renderAll(); 
+        showModal("Sukses", "Transaksi telah tersimpan.", "✅");
+    }
+
+    // --- GUDANG LOGIC ---
+    function populateDWSelect() {
+        document.getElementById('dwSelectPart').innerHTML = gudangStok.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+    }
+
+    function prosesDW(type) {
+        const staffInput = document.getElementById('dwStaffName');
+        const staff = staffInput.value.trim();
+        const n = document.getElementById('dwSelectPart').value;
+        const q = parseInt(document.getElementById('dwQty').value);
+        const note = document.getElementById('dwNote').value.trim();
+
+        if(!staff) {
+            staffInput.classList.add('error');
+            staffInput.focus();
+            return showModal("Akses Dibatasi", "Nama Staff wajib diisi.", "🚫");
+        }
+
+        if(!n || isNaN(q) || q <= 0) return showModal("Salah Input", "Cek kembali pilihan barang dan jumlah.", "⚠️");
+
+        const idx = gudangStok.findIndex(g => g.name === n);
+        if(type === 'WITHDRAW' && gudangStok[idx].stock < q) {
+            return showModal("Stok Tipis", `Stok ${n} tidak cukup (Sisa: ${gudangStok[idx].stock}).`, "❌");
+        }
+
+        gudangStok[idx].stock += (type === 'DEPOSIT' ? q : -q);
+        logsGudang.unshift({ date: new Date().toLocaleString(), type, name: n, qty: q, staff: staff, note: note || "-" });
+
+        document.getElementById('dwQty').value = '';
+        document.getElementById('dwNote').value = '';
+        syncToStorage(); renderAll();
+        showModal("Gudang Update", `Logistik ${type === 'DEPOSIT' ? 'Masuk' : 'Keluar'} Berhasil.`, "📦");
+    }
+
+    // --- RENDERING UPDATE (HISTORY & LOG) ---
+    function renderRiwayat() {
+        const container = document.getElementById('historyList');
+        if(riwayatPenjualan.length === 0) {
+            container.innerHTML = `<p style="text-align:center; padding:40px; color:var(--text-muted); border: 2px dashed var(--border); border-radius: 20px;">Belum ada riwayat transaksi.</p>`;
+            return;
+        }
+
+        container.innerHTML = riwayatPenjualan.map((r, idx) => `
+            <div class="history-card">
+                <div class="history-header">
+                    <div class="history-meta">
+                        <div>ID: <span style="font-family:monospace">#${r.id.toString().slice(-6)}</span></div>
+                        <div>📅 ${r.date}</div>
+                        <div>👤 Staff: <span class="history-staff">${r.staff}</span></div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="history-total">Rp ${r.total.toLocaleString()}</div>
+                        <button style="margin-top:8px; background:none; border:none; color:var(--danger); cursor:pointer; font-size:12px; font-weight:700" onclick="hapusSatuRiwayat(${idx})">🗑️ HAPUS</button>
+                    </div>
+                </div>
+                <div class="history-items">
+                    ${r.items.map(item => `
+                        <div class="history-item-row">
+                            <span>${item.name} <span style="color:var(--text-muted); margin-left:5px;">x${item.qty}</span></span>
+                            <span style="font-family:monospace">Rp ${item.sub.toLocaleString()}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderLogs() {
+        const container = document.getElementById('logInventoryList');
+        if(logsGudang.length === 0) {
+            container.innerHTML = `<p style="text-align:center; padding:40px; color:var(--text-muted); border: 2px dashed var(--border); border-radius: 20px;">Belum ada aktivitas gudang.</p>`;
+            return;
+        }
+
+        container.innerHTML = logsGudang.map(l => `
+            <div class="log-entry">
+                <div>
+                    <div class="badge ${l.type === 'DEPOSIT' ? 'badge-in' : 'badge-out'}">
+                        ${l.type === 'DEPOSIT' ? '📥 Masuk' : '📤 Keluar'}
+                    </div>
+                </div>
+                <div class="log-info">
+                    <strong>${l.name}</strong>
+                    <p>Oleh <span style="color:var(--secondary)">${l.staff}</span> • Ket: <em>${l.note}</em></p>
+                    <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${l.date}</div>
+                </div>
+                <div class="log-qty-val" style="color: ${l.type === 'DEPOSIT' ? 'var(--success)' : 'var(--danger)'}">
+                    ${l.type === 'DEPOSIT' ? '+' : '-'}${l.qty}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // --- OTHER RENDERING ---
+    function renderInventory() {
+        document.getElementById('inventoryBody').innerHTML = gudangStok.map(i => `
+            <tr>
+                <td><strong>${i.name}</strong></td>
+                <td style="text-align:center"><span style="background:rgba(255,255,255,0.05); padding:4px 10px; border-radius:6px; font-size:10px;">GUDANG</span></td>
+                <td class="col-qty" style="font-family:'JetBrains Mono'">${i.stock}</td>
+            </tr>`).join('');
+    }
+
+    function renderInventoryKatalog() {
+        document.getElementById('invKatalogBody').innerHTML = gudangStok.map((i, idx) => `
+            <tr>
+                <td><strong>${i.name}</strong></td>
+                <td class="col-qty" style="font-family:'JetBrains Mono'">${i.stock}</td>
+                <td class="col-action">
+                    <button class="btn-action-icon btn-edit" onclick="openEditGudang(${idx})">✎</button>
+                    <button class="btn-action-icon btn-del" onclick="deleteBarangGudang('${i.name}')">🗑️</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    function renderMasterItems() {
+        document.getElementById('masterItemBody').innerHTML = databaseBarang.map(i => `
+            <tr>
+                <td><strong>${i.name}</strong></td>
+                <td class="col-price">Rp ${i.price.toLocaleString()}</td>
+                <td class="col-action">
+                    <button class="btn-action-icon btn-edit" onclick="openEditKasir('${i.name}')">✎</button>
+                    <button class="btn-action-icon btn-del" onclick="deleteBarangKasir('${i.name}')">🗑️</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    // --- DATA MANAGEMENT ---
+    function tambahItemBaru() {
+        const name = document.getElementById('newPartName').value.trim();
+        const price = parseFloat(document.getElementById('newPartPrice').value);
+        if(!name || isNaN(price)) return;
+        databaseBarang.push({ name, price });
+        document.getElementById('newPartName').value = '';
+        document.getElementById('newPartPrice').value = '';
+        syncToStorage(); renderAll();
+    }
+
+    function tambahGudangBaru() {
+        const name = document.getElementById('newInvName').value.trim();
+        if(!name) return;
+        gudangStok.push({ name, stock: 0 });
+        document.getElementById('newInvName').value = '';
+        syncToStorage(); renderAll();
+    }
+
+    function openEditKasir(oldName) {
+        const item = databaseBarang.find(i => i.name === oldName);
+        if(!item) return;
+        document.getElementById('editKasirName').value = item.name;
+        document.getElementById('editKasirPrice').value = item.price;
+        document.getElementById('btnSaveKasir').onclick = () => {
+            const newName = document.getElementById('editKasirName').value.trim();
+            const newPrice = parseFloat(document.getElementById('editKasirPrice').value);
+            if(!newName || isNaN(newPrice)) return;
+            const idx = databaseBarang.findIndex(i => i.name === oldName);
+            databaseBarang[idx].name = newName;
+            databaseBarang[idx].price = newPrice;
+            syncToStorage(); renderAll();
+            closeEditModal('modalEditKasir');
+        };
+        document.getElementById('modalEditKasir').style.display = 'flex';
+    }
+
+    function openEditGudang(idx) {
+        const item = gudangStok[idx];
+        document.getElementById('editGudangName').value = item.name;
+        document.getElementById('editGudangStock').value = item.stock;
+        document.getElementById('btnSaveGudang').onclick = () => {
+            const newName = document.getElementById('editGudangName').value.trim();
+            const newStock = parseInt(document.getElementById('editGudangStock').value);
+            if(!newName || isNaN(newStock)) return;
+            gudangStok[idx].name = newName;
+            gudangStok[idx].stock = newStock;
+            syncToStorage(); renderAll();
+            closeEditModal('modalEditGudang');
+        };
+        document.getElementById('modalEditGudang').style.display = 'flex';
+    }
+
+    function deleteBarangKasir(name) { if(confirm(`Hapus ${name}?`)) { databaseBarang = databaseBarang.filter(i => i.name !== name); syncToStorage(); renderAll(); } }
+    function deleteBarangGudang(name) { if(confirm(`Hapus ${name}?`)) { gudangStok = gudangStok.filter(g => g.name !== name); syncToStorage(); renderAll(); } }
+    function hapusSatuRiwayat(idx) { if(confirm("Hapus catatan transaksi ini?")) { riwayatPenjualan.splice(idx, 1); syncToStorage(); renderRiwayat(); } }
+    function hapusSemuaRiwayat() { if(confirm("PERINGATAN: Hapus seluruh riwayat transaksi?")) { riwayatPenjualan = []; syncToStorage(); renderRiwayat(); } }
+
+    // --- MODAL UTILS ---
+    function showModal(t, m, i) { 
+        document.getElementById('modalTitle').innerText = t; 
+        document.getElementById('modalMsg').innerText = m; 
+        document.getElementById('modalIcon').innerText = i; 
+        document.getElementById('modalAlert').style.display = 'flex'; 
+    }
+    function closeModal() { document.getElementById('modalAlert').style.display = 'none'; }
+    function closeEditModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>
